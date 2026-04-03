@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOLO OS — 一人公司操作系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   VARIABLES — NEON CYBER THEME
+   ============================================ */
+:root {
+  --bg-deep:     #030810;
+  --bg-base:     #080f20;
+  --bg-card:     #0c1830;
+  --bg-card-hi:  #101f3a;
+
+  --cyan:        #00d9ff;
+  --cyan-dim:    rgba(0,217,255,0.18);
+  --cyan-glow:   rgba(0,217,255,0.45);
+  --magenta:     #ff0080;
+  --magenta-dim: rgba(255,0,128,0.18);
+  --green:       #00ff99;
+  --green-dim:   rgba(0,255,153,0.15);
+  --orange:      #ff6b35;
+
+  --text-pri:    #dce8ff;
+  --text-sec:    #7a94c8;
+  --text-muted:  #3a5080;
+  --border:      rgba(0,217,255,0.12);
+  --border-hi:   rgba(0,217,255,0.35);
+
+  --font-display: 'Syne', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --font-body:    'Space Grotesk', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --font-mono:    'Space Mono', 'Courier New', monospace;
+
+  --title-size:  clamp(2.5rem, 7vw, 6rem);
+  --h2-size:     clamp(1.5rem, 3.5vw, 2.8rem);
+  --h3-size:     clamp(1.1rem, 2.2vw, 1.8rem);
+  --body-size:   clamp(0.8rem, 1.4vw, 1.05rem);
+  --small-size:  clamp(0.65rem, 1vw, 0.82rem);
+  --tag-size:    clamp(0.6rem, 0.9vw, 0.75rem);
+
+  --slide-padding: clamp(1.5rem, 5vw, 5rem);
+  --gap:           clamp(0.6rem, 1.5vw, 1.4rem);
+}
+
+/* ============================================
+   MANDATORY BASE — VIEWPORT FIT
+   ============================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%; overflow-x: hidden;
+  background: var(--bg-deep);
+  color: var(--text-pri);
+  font-family: var(--font-body);
+}
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.slide {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.slide-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-height: 100%;
+  overflow: hidden;
+  padding: var(--slide-padding);
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================
+   BACKGROUND DECORATIONS
+   ============================================ */
+.bg-grid {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  background-image:
+    linear-gradient(rgba(0,217,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,217,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); pointer-events: none; z-index: 0;
+  animation: orb-drift 8s ease-in-out infinite alternate;
+}
+.bg-orb-1 { width: 40vw; height: 40vw; top: -10%; left: -10%; background: rgba(0,217,255,0.07); }
+.bg-orb-2 { width: 35vw; height: 35vw; bottom: -10%; right: -5%; background: rgba(255,0,128,0.07); animation-delay: -4s; }
+.bg-orb-3 { width: 25vw; height: 25vw; top: 30%; left: 60%; background: rgba(0,255,153,0.05); animation-delay: -2s; }
+
+@keyframes orb-drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(2%,3%) scale(1.05); }
+}
+
+.scanline {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+}
+
+/* ============================================
+   TYPOGRAPHY
+   ============================================ */
+.display-title {
+  font-family: var(--font-display);
+  font-size: var(--title-size);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: var(--h2-size);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-size: var(--h3-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p, li {
+  font-size: var(--body-size);
+  line-height: 1.65;
+  color: var(--text-sec);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--small-size);
+  color: var(--cyan);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.cyan-text  { color: var(--cyan); }
+.green-text { color: var(--green); }
+.mag-text   { color: var(--magenta); }
+
+/* ============================================
+   COMPONENTS
+   ============================================ */
+.tag {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--tag-size);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.3em 0.8em;
+  border-radius: 2px;
+  border: 1px solid var(--border-hi);
+  color: var(--cyan);
+  background: var(--cyan-dim);
+}
+
+.tag.mag { border-color: rgba(255,0,128,0.35); color: var(--magenta); background: var(--magenta-dim); }
+.tag.green { border-color: rgba(0,255,153,0.3); color: var(--green); background: var(--green-dim); }
+.tag.orange { border-color: rgba(255,107,53,0.35); color: var(--orange); background: rgba(255,107,53,0.12); }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: clamp(0.8rem, 2vw, 1.5rem);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.card:hover::before { opacity: 1; }
+
+.card.accent-mag { border-color: rgba(255,0,128,0.2); }
+.card.accent-mag::before { background: linear-gradient(90deg, transparent, var(--magenta), transparent); }
+.card.accent-green { border-color: rgba(0,255,153,0.2); }
+
+.number-badge {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 0.9vw, 0.7rem);
+  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4em;
+}
+
+.divider {
+  width: 48px; height: 2px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  margin: clamp(0.5rem, 1.2vw, 1rem) 0;
+}
+
+.glow-border {
+  box-shadow: 0 0 0 1px var(--border-hi), 0 0 20px rgba(0,217,255,0.1);
+}
+
+/* ============================================
+   GRID LAYOUTS
+   ============================================ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.grid-2-3 { display: grid; grid-template-columns: 2fr 3fr; gap: var(--gap); align-items: center; }
+
+@media (max-width: 768px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-2-3 { grid-template-columns: 1fr; }
+}
+
+/* ============================================
+   ANIMATIONS — reveal on slide active
+   ============================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.from-left  { transform: translateX(-24px); }
+.reveal.from-right { transform: translateX(24px); }
+.reveal.scale-in   { transform: scale(0.94); }
+
+.slide.active .reveal { opacity: 1; transform: none; }
+
+/* Stagger delays */
+.d1 { transition-delay: 0.08s; }
+.d2 { transition-delay: 0.18s; }
+.d3 { transition-delay: 0.28s; }
+.d4 { transition-delay: 0.38s; }
+.d5 { transition-delay: 0.48s; }
+.d6 { transition-delay: 0.58s; }
+.d7 { transition-delay: 0.68s; }
+.d8 { transition-delay: 0.78s; }
+
+/* Glow pulse */
+@keyframes glow-pulse {
+  0%, 100% { text-shadow: 0 0 20px var(--cyan-glow), 0 0 40px var(--cyan-glow); }
+  50%       { text-shadow: 0 0 30px var(--cyan-glow), 0 0 60px var(--cyan-glow), 0 0 80px rgba(0,217,255,0.15); }
+}
+.glow-anim { animation: glow-pulse 3s ease-in-out infinite; }
+
+/* Loading bar */
+@keyframes load-bar {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+.load-bar {
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--magenta));
+  width: 0%;
+}
+.slide.active .load-bar { animation: load-bar 1.5s ease forwards 0.3s; }
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+.progress-dots {
+  position: fixed; right: clamp(0.8rem, 2vw, 1.5rem); top: 50%;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 100;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+.dot.active {
+  background: var(--cyan);
+  transform: scale(1.5);
+  box-shadow: 0 0 8px var(--cyan-glow);
+}
+
+.slide-counter {
+  position: fixed; bottom: clamp(0.8rem, 2vh, 1.5rem); right: clamp(1rem, 2.5vw, 2rem);
+  font-family: var(--font-mono); font-size: var(--tag-size);
+  color: var(--text-muted); z-index: 100; letter-spacing: 0.1em;
+}
+
+.nav-hint {
+  position: fixed; bottom: clamp(0.8rem, 2vh, 1.5rem); left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono); font-size: var(--tag-size);
+  color: var(--text-muted); z-index: 100; letter-spacing: 0.08em;
+  opacity: 1; transition: opacity 1s;
+}
+.nav-hint.hidden { opacity: 0; pointer-events: none; }
+
+/* ============================================
+   SHORT VIEWPORT BREAKPOINTS
+   ============================================ */
+@media (max-height: 700px) {
+  :root {
+    --slide-padding: clamp(1rem, 3.5vw, 2.5rem);
+    --gap: clamp(0.4rem, 1vw, 0.9rem);
+    --h2-size: clamp(1.2rem, 3vw, 2rem);
+    --title-size: clamp(2rem, 6vw, 4rem);
+    --body-size: clamp(0.72rem, 1.2vw, 0.92rem);
+  }
+}
+@media (max-height: 600px) {
+  :root {
+    --slide-padding: clamp(0.7rem, 2.5vw, 1.5rem);
+    --h2-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    --body-size: clamp(0.65rem, 1.1vw, 0.82rem);
+  }
+  .progress-dots, .nav-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================
+     SLIDE 01 · TITLE
+     ======================================================== -->
+<section class="slide" id="slide-1">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="align-items:center; text-align:center; gap: var(--gap);">
+    <div class="reveal d1">
+      <span class="tag">v1.0 · 2026</span>
+    </div>
+    <div class="reveal d2" style="margin-top: clamp(0.5rem,2vh,1.5rem);">
+      <div class="display-title glow-anim" style="color:#fff; letter-spacing:-0.03em;">
+        SOLO<span class="gradient-text"> OS</span>
+      </div>
+    </div>
+    <div class="reveal d3" style="max-width:520px; margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <p style="font-size: clamp(1rem,2.2vw,1.6rem); color:var(--text-pri); font-weight:500; font-family:var(--font-display);">
+        一人公司操作系统
+      </p>
+    </div>
+    <div class="reveal d4" style="margin-top:clamp(0.3rem,1vh,0.8rem); max-width:420px;">
+      <p style="color:var(--text-sec);">用 AI 杠杆，让一个普通人拥有一支队伍的力量</p>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(0.6rem,2vh,1.5rem); width: clamp(160px, 30vw, 280px);">
+      <div style="height:1px; background:var(--border); margin-bottom:6px;"></div>
+      <div class="load-bar"></div>
+      <div style="height:1px; background:var(--border); margin-top:6px;"></div>
+    </div>
+    <div class="reveal d6" style="display:flex; gap:clamp(0.5rem,1.5vw,1rem); margin-top:clamp(0.5rem,1.5vh,1rem); flex-wrap:wrap; justify-content:center;">
+      <span class="tag">一人</span>
+      <span class="tag">一台电脑</span>
+      <span class="tag">一部手机</span>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 02 · 痛点问题
+     ======================================================== -->
+<section class="slide" id="slide-2">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1">
+      <span class="mono">// 痛点识别</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <h2>你也有过这些困惑吗？</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-2 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.6rem); gap:var(--gap);">
+      <div class="card">
+        <div class="number-badge">01</div>
+        <h3 style="color:var(--text-pri); margin-bottom:0.3em;">有想法，不会技术</h3>
+        <p>脑子里有无数个产品点子，但一看到代码就头皮发麻</p>
+      </div>
+      <div class="card accent-mag">
+        <div class="number-badge" style="color:var(--magenta);">02</div>
+        <h3 style="color:var(--text-pri); margin-bottom:0.3em;">想创业，没有团队</h3>
+        <p>觉得做一个产品至少需要程序员、设计师、运营……</p>
+      </div>
+      <div class="card accent-green">
+        <div class="number-badge" style="color:var(--green);">03</div>
+        <h3 style="color:var(--text-pri); margin-bottom:0.3em;">会用AI，但不成体系</h3>
+        <p>知道 ChatGPT、Claude 很厉害，但用完就忘，没有积累</p>
+      </div>
+      <div class="card" style="border-color:rgba(255,107,53,0.2);">
+        <div class="number-badge" style="color:var(--orange);">04</div>
+        <h3 style="color:var(--text-pri); margin-bottom:0.3em;">想变现，不知从哪下手</h3>
+        <p>每天看别人分享副业收入，自己却迟迟无法迈出第一步</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 03 · 时代机遇
+     ======================================================== -->
+<section class="slide" id="slide-3">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="align-items:center; text-align:center; gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 时代红利</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <h2 style="font-size:clamp(1.6rem,4vw,3.2rem);">这个时代，<span class="cyan-text">一个人就够了</span></h2>
+    </div>
+    <div class="reveal d3" style="max-width:560px; margin-top:clamp(0.3rem,1vh,0.6rem);">
+      <p style="font-size:clamp(0.9rem,1.6vw,1.2rem);">AI 让边际成本趋近于零的杠杆，第一次向所有普通人开放</p>
+    </div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.8rem,2.5vh,2rem); max-width:780px; width:100%;">
+      <div class="card" style="text-align:center; padding:clamp(1rem,2.5vh,2rem) clamp(0.8rem,2vw,1.5rem);">
+        <div style="font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:800; font-family:var(--font-display); color:var(--cyan);">10×</div>
+        <p style="margin-top:0.3em; color:var(--text-sec);">一个人的产出<br>被AI放大10倍</p>
+      </div>
+      <div class="card accent-mag" style="text-align:center; padding:clamp(1rem,2.5vh,2rem) clamp(0.8rem,2vw,1.5rem);">
+        <div style="font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:800; font-family:var(--font-display); color:var(--magenta);">0¥</div>
+        <p style="margin-top:0.3em; color:var(--text-sec);">内容和代码的<br>边际复制成本</p>
+      </div>
+      <div class="card accent-green" style="text-align:center; padding:clamp(1rem,2.5vh,2rem) clamp(0.8rem,2vw,1.5rem);">
+        <div style="font-size:clamp(1.8rem,3.5vw,2.8rem); font-weight:800; font-family:var(--font-display); color:var(--green);">24h</div>
+        <p style="margin-top:0.3em; color:var(--text-sec);">内容在你睡觉时<br>继续工作</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(0.5rem,1.5vh,1rem);">
+      <p style="color:var(--text-muted); font-family:var(--font-mono); font-size:var(--tag-size); letter-spacing:0.08em;">
+        代码杠杆 + 媒体杠杆 = 无限复制 &mdash; Naval Ravikant
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 04 · 什么是 SOLO OS
+     ======================================================== -->
+<section class="slide" id="slide-4">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 系统概览</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.6rem);">
+      <h2>SOLO OS 是什么</h2>
+      <p style="margin-top:0.4em;">一套让任何人都能用 AI 打造一人公司的<span class="cyan-text">完整操作系统</span></p>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-4 reveal d4" style="gap:var(--gap);">
+      <div class="card" style="border-top: 2px solid var(--cyan);">
+        <div class="mono" style="margin-bottom:0.6em;">MODULE 01</div>
+        <h3 class="cyan-text">IDENTITY</h3>
+        <div style="height:1px; background:var(--border); margin:0.5em 0;"></div>
+        <p>定位 · 品牌 · 故事弧</p>
+      </div>
+      <div class="card" style="border-top: 2px solid var(--magenta);">
+        <div class="mono" style="margin-bottom:0.6em; color:var(--magenta);">MODULE 02</div>
+        <h3 class="mag-text">CONTENT</h3>
+        <div style="height:1px; background:var(--border); margin:0.5em 0;"></div>
+        <p>内容引擎 · 平台矩阵</p>
+      </div>
+      <div class="card" style="border-top: 2px solid var(--green);">
+        <div class="mono" style="margin-bottom:0.6em; color:var(--green);">MODULE 03</div>
+        <h3 class="green-text">AI STACK</h3>
+        <div style="height:1px; background:var(--border); margin:0.5em 0;"></div>
+        <p>工具链 · 自动化 · 知识库</p>
+      </div>
+      <div class="card" style="border-top: 2px solid var(--orange);">
+        <div class="mono" style="margin-bottom:0.6em; color:var(--orange);">MODULE 04</div>
+        <h3 style="color:var(--orange);">MONETIZE</h3>
+        <div style="height:1px; background:var(--border); margin:0.5em 0;"></div>
+        <p>变现路径 · 产品体系</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(0.4rem,1.2vh,1rem);">
+      <div class="card glow-border" style="padding:clamp(0.6rem,1.5vw,1rem) clamp(1rem,2vw,1.5rem);">
+        <p style="text-align:center; font-size:clamp(0.8rem,1.4vw,1rem); color:var(--text-pri);">
+          <span class="cyan-text" style="font-weight:600;">框架本身即产品</span>
+          &nbsp;—&nbsp;
+          亲身验证 = 最好的营销 &nbsp;·&nbsp; 记录过程 = 免费的内容引擎
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 05 · 三件武器
+     ======================================================== -->
+<section class="slide" id="slide-5">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 硬件配置</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.6rem);">
+      <h2>你只需要<span class="cyan-text">三件武器</span></h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <div class="card" style="text-align:center; padding:clamp(1.5rem,4vh,3rem) clamp(1rem,2vw,1.5rem);">
+        <div style="font-size:clamp(2.5rem,5vw,4rem); margin-bottom:0.3em;">🧠</div>
+        <h3 class="cyan-text" style="margin-bottom:0.4em;">一 个 人</h3>
+        <p>你的经历、想法和独特视角就是最大的壁垒，无法被复制</p>
+      </div>
+      <div class="card accent-mag" style="text-align:center; padding:clamp(1.5rem,4vh,3rem) clamp(1rem,2vw,1.5rem);">
+        <div style="font-size:clamp(2.5rem,5vw,4rem); margin-bottom:0.3em;">💻</div>
+        <h3 class="mag-text" style="margin-bottom:0.4em;">一台电脑</h3>
+        <p>Claude Code 在这里运行。所有产品、内容、系统都从这里诞生</p>
+      </div>
+      <div class="card accent-green" style="text-align:center; padding:clamp(1.5rem,4vh,3rem) clamp(1rem,2vw,1.5rem);">
+        <div style="font-size:clamp(2.5rem,5vw,4rem); margin-bottom:0.3em;">📱</div>
+        <h3 class="green-text" style="margin-bottom:0.4em;">一部手机</h3>
+        <p>发布内容、拍摄视频、管理社群。你的移动内容工厂</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(0.4rem,1.2vh,1rem);">
+      <p style="text-align:center; color:var(--text-muted); font-family:var(--font-mono); font-size:var(--tag-size); letter-spacing:0.08em;">
+        不需要办公室 · 不需要团队 · 不需要大量资金
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 06 · MODULE 01 · IDENTITY
+     ======================================================== -->
+<section class="slide" id="slide-6">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div style="display:flex; align-items:center; gap:1rem;" class="reveal d1">
+      <span class="mono" style="color:var(--cyan);">MODULE 01</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span class="tag">IDENTITY</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>定义你是谁</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-2-3 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.5rem);">
+      <div>
+        <div class="card glow-border" style="padding:clamp(1rem,3vh,2rem);">
+          <p style="font-family:var(--font-mono); font-size:var(--small-size); color:var(--text-muted); margin-bottom:0.5em;">你的定位公式</p>
+          <p style="color:var(--text-pri); line-height:1.8; font-size:clamp(0.78rem,1.3vw,1rem);">
+            我是 <span class="cyan-text">零代码小白</span>，<br>
+            帮 <span class="cyan-text">和我一样想创业的人</span>，<br>
+            通过 <span class="cyan-text">AI + Vibe Coding</span>，<br>
+            实现 <span class="green-text">人生中第一个产品</span>
+          </p>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:var(--gap);">
+        <div class="card">
+          <div class="number-badge">真实感是最大的竞争优势</div>
+          <p>不要美化过程，"在路上"比"已成功"更有共鸣，失败和卡壳也是最好的内容</p>
+        </div>
+        <div class="card">
+          <div class="number-badge">人设标签</div>
+          <div style="display:flex; gap:0.5em; flex-wrap:wrap; margin-top:0.4em;">
+            <span class="tag">真实</span>
+            <span class="tag">在路上</span>
+            <span class="tag green">AI杠杆</span>
+            <span class="tag mag">普通人可复制</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="number-badge">核心故事弧</div>
+          <p>零代码小白 → 勇闯 Vibe Coding → 验证一人公司框架 → 教会更多人</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 07 · MODULE 02 · CONTENT ENGINE
+     ======================================================== -->
+<section class="slide" id="slide-7">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div style="display:flex; align-items:center; gap:1rem;" class="reveal d1">
+      <span class="mono" style="color:var(--magenta);">MODULE 02</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span class="tag mag">CONTENT ENGINE</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>内容是你的<span class="mag-text">资产引擎</span></h2>
+    </div>
+    <div class="divider reveal d3" style="background: linear-gradient(90deg, var(--magenta), transparent);"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.5rem);">
+      <div class="card">
+        <div class="mono" style="margin-bottom:0.5em;">内容选题公式</div>
+        <p style="font-family:var(--font-mono); font-size:var(--small-size); color:var(--text-muted); line-height:2; margin-bottom:0.5em;">
+          好选题 =<br>
+          我经历过<br>
+          × 别人也想要<br>
+          × AI帮我做到了
+        </p>
+      </div>
+      <div class="card">
+        <div class="mono" style="margin-bottom:0.5em;">内容类型</div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.35em;">
+          <li><span class="cyan-text">▸</span> 创业日记（最真实）</li>
+          <li><span class="cyan-text">▸</span> 工具教程（实用高传播）</li>
+          <li><span class="cyan-text">▸</span> 框架分享（建立权威）</li>
+          <li><span class="cyan-text">▸</span> 里程碑记录（情感共鸣）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="mono" style="margin-bottom:0.5em;">一素材多用法</div>
+        <p style="font-family:var(--font-mono); font-size:var(--small-size); color:var(--cyan); line-height:2;">
+          一段经历<br>
+          &darr; 视频号脚本<br>
+          &darr; 小红书图文<br>
+          &darr; 抖音短视频<br>
+          &darr; 公众号深度文
+        </p>
+      </div>
+    </div>
+    <div class="card reveal d5" style="border-color:rgba(255,0,128,0.25);">
+      <p style="text-align:center; color:var(--text-pri);">
+        触发命令：<span class="tag mag" style="margin:0 0.5em;">/内容引擎</span>
+        输入一段经历 → AI 自动生成多平台内容套装
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 08 · 平台策略
+     ======================================================== -->
+<section class="slide" id="slide-8">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 平台矩阵</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>平台策略</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div style="display:flex; flex-direction:column; gap:clamp(0.4rem,1vh,0.8rem); margin-top:clamp(0.2rem,0.5vh,0.4rem);" class="reveal d4">
+      <!-- 主战场 -->
+      <div class="card glow-border" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem); padding:clamp(0.8rem,2vh,1.2rem) clamp(1rem,2.5vw,1.8rem);">
+        <div style="min-width:fit-content;">
+          <span class="tag" style="font-size:clamp(0.55rem,0.8vw,0.7rem);">主战场</span>
+        </div>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri); font-weight:600; font-size:clamp(0.85rem,1.5vw,1.1rem);">视频号</p>
+          <p style="font-size:var(--small-size);">微信10亿用户生态 · 朋友圈社交裂变 · 私域闭环最完整 · 红利期竞争小</p>
+        </div>
+        <div style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--cyan);">每天1条</div>
+      </div>
+      <div class="grid-2 reveal d5" style="gap:clamp(0.4rem,1vh,0.8rem);">
+        <div class="card" style="display:flex; align-items:center; gap:1rem; padding:clamp(0.6rem,1.5vh,1rem) clamp(0.8rem,2vw,1.2rem);">
+          <span class="tag mag" style="min-width:fit-content; font-size:var(--tag-size);">辅助</span>
+          <div>
+            <p style="color:var(--text-pri); font-weight:500;">小红书</p>
+            <p style="font-size:var(--small-size);">图文内容 · IP沉淀 · 种草效果好</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:1rem; padding:clamp(0.6rem,1.5vh,1rem) clamp(0.8rem,2vw,1.2rem);">
+          <span class="tag mag" style="min-width:fit-content; font-size:var(--tag-size);">辅助</span>
+          <div>
+            <p style="color:var(--text-pri); font-weight:500;">抖音</p>
+            <p style="font-size:var(--small-size);">复用视频号内容 · 扩大触达范围</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2 reveal d6" style="gap:clamp(0.4rem,1vh,0.8rem);">
+        <div class="card" style="display:flex; align-items:center; gap:1rem; padding:clamp(0.6rem,1.5vh,1rem) clamp(0.8rem,2vw,1.2rem); opacity:0.7;">
+          <span class="tag" style="min-width:fit-content; font-size:var(--tag-size); color:var(--text-muted); border-color:var(--text-muted); background:transparent;">选做</span>
+          <div>
+            <p style="color:var(--text-sec); font-weight:500;">B站</p>
+            <p style="font-size:var(--small-size);">深度视频 · 技术向受众</p>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:1rem; padding:clamp(0.6rem,1.5vh,1rem) clamp(0.8rem,2vw,1.2rem); opacity:0.7;">
+          <span class="tag" style="min-width:fit-content; font-size:var(--tag-size); color:var(--text-muted); border-color:var(--text-muted); background:transparent;">选做</span>
+          <div>
+            <p style="color:var(--text-sec); font-weight:500;">公众号</p>
+            <p style="font-size:var(--small-size);">深度读者沉淀 · 每周1篇</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 09 · MODULE 03 · AI LEVERAGE STACK
+     ======================================================== -->
+<section class="slide" id="slide-9">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div style="display:flex; align-items:center; gap:1rem;" class="reveal d1">
+      <span class="mono" style="color:var(--green);">MODULE 03</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span class="tag green">AI LEVERAGE STACK</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>AI 是你的<span class="green-text">员工</span></h2>
+    </div>
+    <div class="divider reveal d3" style="background: linear-gradient(90deg, var(--green), transparent);"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.2rem,0.5vh,0.4rem);">
+      <div class="card">
+        <div class="number-badge">层 01</div>
+        <h3 class="cyan-text" style="margin-bottom:0.4em;">CLAUDE.md</h3>
+        <p>永久上下文。每次打开项目，AI自动"记住"你是谁、在做什么，无需重复解释</p>
+      </div>
+      <div class="card">
+        <div class="number-badge" style="color:var(--green);">层 02</div>
+        <h3 class="green-text" style="margin-bottom:0.4em;">Skills 工作流</h3>
+        <p>把方法论封装成命令。一句话触发完整SOP，像雇了一个随时待命的专家顾问</p>
+      </div>
+      <div class="card">
+        <div class="number-badge" style="color:var(--magenta);">层 03</div>
+        <h3 class="mag-text" style="margin-bottom:0.4em;">Memory 记忆库</h3>
+        <p>跨会话学习积累。AI帮你记住验证过的规律，越用越聪明，越用越懂你</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="display:flex; gap:var(--gap); margin-top:clamp(0.3rem,0.8vh,0.6rem);">
+      <div class="card" style="flex:1; padding:clamp(0.6rem,1.5vh,1rem);">
+        <p style="text-align:center;"><span class="cyan-text">knowledge/</span> 知识库 &nbsp;+&nbsp; <span class="green-text">playbooks/</span> 平台手册 &nbsp;+&nbsp; <span class="mag-text">自动化 Hooks</span></p>
+        <p style="text-align:center; margin-top:0.3em; font-family:var(--font-mono); font-size:var(--tag-size); color:var(--text-muted);">
+          越使用，系统越智能 · 知识在项目里沉淀，永远不会丢失
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 10 · 命令体系
+     ======================================================== -->
+<section class="slide" id="slide-10">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 你的专属命令体系</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>五个命令，覆盖所有工作场景</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div style="display:flex; flex-direction:column; gap:clamp(0.4rem,1vh,0.7rem); margin-top:clamp(0.2rem,0.5vh,0.4rem);">
+      <div class="card reveal d3" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem);">
+        <code style="font-family:var(--font-mono); font-size:clamp(0.8rem,1.4vw,1rem); color:var(--cyan); min-width:fit-content; background:var(--cyan-dim); padding:0.2em 0.7em; border-radius:3px;">/内容引擎</code>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri);">输入一段经历或想法 → 生成多平台内容套装（视频号+小红书+抖音）</p>
+        </div>
+        <span class="tag" style="min-width:fit-content;">每日必用</span>
+      </div>
+      <div class="card reveal d4" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem);">
+        <code style="font-family:var(--font-mono); font-size:clamp(0.8rem,1.4vw,1rem); color:var(--magenta); min-width:fit-content; background:var(--magenta-dim); padding:0.2em 0.7em; border-radius:3px;">/产品冲刺</code>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri);">想法 → MVP方案 + 开发计划 + 内容选题，24小时出货</p>
+        </div>
+        <span class="tag mag" style="min-width:fit-content;">造产品</span>
+      </div>
+      <div class="card reveal d5" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem);">
+        <code style="font-family:var(--font-mono); font-size:clamp(0.8rem,1.4vw,1rem); color:var(--green); min-width:fit-content; background:var(--green-dim); padding:0.2em 0.7em; border-radius:3px;">/思维框架</code>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri);">用 Dan Koe / Naval 等顶级视角分析任何决策困境</p>
+        </div>
+        <span class="tag green" style="min-width:fit-content;">遇困境</span>
+      </div>
+      <div class="card reveal d6" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem);">
+        <code style="font-family:var(--font-mono); font-size:clamp(0.8rem,1.4vw,1rem); color:var(--orange); min-width:fit-content; background:rgba(255,107,53,0.12); padding:0.2em 0.7em; border-radius:3px;">/检查点</code>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri);">总结本次对话，自动更新记忆和项目文档</p>
+        </div>
+        <span class="tag orange" style="min-width:fit-content;">沉淀知识</span>
+      </div>
+      <div class="card reveal d7" style="display:flex; align-items:center; gap:clamp(0.8rem,2vw,1.5rem);">
+        <code style="font-family:var(--font-mono); font-size:clamp(0.8rem,1.4vw,1rem); color:var(--text-sec); min-width:fit-content; background:rgba(255,255,255,0.05); padding:0.2em 0.7em; border-radius:3px;">/对话日志</code>
+        <div style="flex:1;">
+          <p style="color:var(--text-pri);">保存完整对话记录到 logs/，随时回溯任何决策</p>
+        </div>
+        <span class="tag" style="min-width:fit-content;">每次必做</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 11 · MODULE 04 · MONETIZE
+     ======================================================== -->
+<section class="slide" id="slide-11">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div style="display:flex; align-items:center; gap:1rem;" class="reveal d1">
+      <span class="mono" style="color:var(--orange);">MODULE 04</span>
+      <div style="flex:1; height:1px; background:var(--border);"></div>
+      <span class="tag orange">MONETIZE</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>把注意力<span style="color:var(--orange);">变成收入</span></h2>
+    </div>
+    <div class="divider reveal d3" style="background: linear-gradient(90deg, var(--orange), transparent);"></div>
+    <div class="reveal d4" style="display:flex; align-items:center; gap:clamp(0.5rem,1.5vw,1.2rem); overflow:hidden; margin-top:clamp(0.3rem,0.8vh,0.5rem);">
+      <div class="card" style="text-align:center; flex:1; border-color:rgba(0,217,255,0.25);">
+        <p style="font-size:var(--small-size); color:var(--text-muted); margin-bottom:0.3em;">免费内容</p>
+        <p style="color:var(--cyan); font-weight:600;">建立信任</p>
+        <p style="font-size:var(--small-size); margin-top:0.3em;">视频号·小红书</p>
+      </div>
+      <div style="color:var(--text-muted); font-size:1.2rem;">→</div>
+      <div class="card" style="text-align:center; flex:1; border-color:rgba(0,255,153,0.25);">
+        <p style="font-size:var(--small-size); color:var(--text-muted); margin-bottom:0.3em;">低价产品</p>
+        <p style="color:var(--green); font-weight:600;">过滤用户</p>
+        <p style="font-size:var(--small-size); margin-top:0.3em;">模板 · 工具 ¥99</p>
+      </div>
+      <div style="color:var(--text-muted); font-size:1.2rem;">→</div>
+      <div class="card" style="text-align:center; flex:1; border-color:rgba(255,107,53,0.35);">
+        <p style="font-size:var(--small-size); color:var(--text-muted); margin-bottom:0.3em;">中价产品</p>
+        <p style="color:var(--orange); font-weight:600;">主要收入</p>
+        <p style="font-size:var(--small-size); margin-top:0.3em;">知识星球·课程 ¥499</p>
+      </div>
+      <div style="color:var(--text-muted); font-size:1.2rem;">→</div>
+      <div class="card" style="text-align:center; flex:1; border-color:rgba(255,0,128,0.35);">
+        <p style="font-size:var(--small-size); color:var(--text-muted); margin-bottom:0.3em;">高价产品</p>
+        <p style="color:var(--magenta); font-weight:600;">高利润</p>
+        <p style="font-size:var(--small-size); margin-top:0.3em;">训练营·1对1 ¥3999</p>
+      </div>
+    </div>
+    <div class="grid-3 reveal d5" style="margin-top:clamp(0.3rem,0.8vh,0.6rem);">
+      <div class="card">
+        <div class="number-badge">第一步：现在就能做</div>
+        <p>开一个199元知识星球，记录每日创业日记，用真实过程吸引第一批付费用户</p>
+      </div>
+      <div class="card">
+        <div class="number-badge">定价原则</div>
+        <p>宁高勿低。低价不等于低门槛，高定价筛选认真的用户，服务质量更高</p>
+      </div>
+      <div class="card">
+        <div class="number-badge">触发命令</div>
+        <p><span class="tag orange" style="font-size:var(--tag-size);">/产品冲刺</span> 快速从想法到可销售的MVP，最快24小时出货</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 12 · 90天执行地图
+     ======================================================== -->
+<section class="slide" id="slide-12">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 执行路线图</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>90 天执行地图</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.5rem); height:fit-content;">
+      <div class="card" style="border-top: 3px solid var(--cyan);">
+        <div style="display:flex; align-items:baseline; gap:0.5em; margin-bottom:0.5em;">
+          <span style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--cyan);">01</span>
+          <span style="color:var(--text-sec);">月 · 建立地基</span>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.35em;">
+          <li><span class="cyan-text">▸</span> 账号全部开通，发布开篇故事</li>
+          <li><span class="cyan-text">▸</span> 发布前10个视频，找到内容节奏</li>
+          <li><span class="cyan-text">▸</span> 完成 SOLO OS 知识库搭建</li>
+          <li><span class="cyan-text">▸</span> 完成第一个 Vibe Coding 小产品</li>
+        </ul>
+        <div class="tag" style="margin-top:0.8em;">目标：100粉</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--magenta);">
+        <div style="display:flex; align-items:baseline; gap:0.5em; margin-bottom:0.5em;">
+          <span style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--magenta);">02</span>
+          <span style="color:var(--text-sec);">月 · 跑通闭环</span>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.35em;">
+          <li><span class="mag-text">▸</span> 开通第一个付费产品（知识星球）</li>
+          <li><span class="mag-text">▸</span> 每周1个产品开发直播记录</li>
+          <li><span class="mag-text">▸</span> 用 AI 批量生产内容变体</li>
+          <li><span class="mag-text">▸</span> 收集反馈，迭代定位</li>
+        </ul>
+        <div class="tag mag" style="margin-top:0.8em;">目标：500粉 + 首批付费</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div style="display:flex; align-items:baseline; gap:0.5em; margin-bottom:0.5em;">
+          <span style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--green);">03</span>
+          <span style="color:var(--text-sec);">月 · 初见成效</span>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.35em;">
+          <li><span class="green-text">▸</span> 第一批付费用户（目标30人）</li>
+          <li><span class="green-text">▸</span> 总结 SOLO OS 框架第一版</li>
+          <li><span class="green-text">▸</span> 准备正式课程/训练营</li>
+          <li><span class="green-text">▸</span> 框架开始对外展示</li>
+        </ul>
+        <div class="tag green" style="margin-top:0.8em;">目标：1000粉 + 稳定收入</div>
+      </div>
+    </div>
+    <div class="card reveal d5" style="border-color:rgba(0,217,255,0.2);">
+      <p style="text-align:center; font-family:var(--font-mono); font-size:var(--small-size); color:var(--text-muted); letter-spacing:0.08em;">
+        90天足够短（保持紧迫感）· 足够长（让内容账号冷启动）· 有明确成功标准
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 13 · 自动化系统
+     ======================================================== -->
+<section class="slide" id="slide-13">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 智能自动化</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>系统越用<span class="cyan-text">越聪明</span></h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.5rem);">
+      <div class="card glow-border">
+        <div class="number-badge">层 1 · 永久上下文</div>
+        <h3 class="cyan-text" style="margin-bottom:0.4em;">CLAUDE.md</h3>
+        <p>每次打开项目自动加载。AI永远知道你是谁、在做什么、当前优先级，无需每次解释</p>
+      </div>
+      <div class="card">
+        <div class="number-badge" style="color:var(--green);">层 2 · 被动提醒</div>
+        <h3 class="green-text" style="margin-bottom:0.4em;">Session Hook</h3>
+        <p>每次对话结束自动检测变更，有实质内容时弹出检查清单，提醒更新知识库</p>
+      </div>
+      <div class="card">
+        <div class="number-badge" style="color:var(--magenta);">层 3 · 主动沉淀</div>
+        <h3 class="mag-text" style="margin-bottom:0.4em;">Memory 积累</h3>
+        <p>跨会话记忆，存储验证过的规律。运行 /检查点 和 /对话日志 主动触发沉淀</p>
+      </div>
+    </div>
+    <div class="card reveal d5" style="margin-top:clamp(0.3rem,0.8vh,0.6rem);">
+      <p style="font-family:var(--font-mono); font-size:var(--small-size); color:var(--text-muted); text-align:center; margin-bottom:0.5em; letter-spacing:0.06em;">
+        项目文件结构
+      </p>
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:0.5em; text-align:center;">
+        <div style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--cyan);">CLAUDE.md<br><span style="color:var(--text-muted);">当前状态</span></div>
+        <div style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--green);">docs/story.md<br><span style="color:var(--text-muted);">创建记录</span></div>
+        <div style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--magenta);">.claude/memory/<br><span style="color:var(--text-muted);">学习积累</span></div>
+        <div style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--orange);">logs/<br><span style="color:var(--text-muted);">对话日志</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 14 · 思维框架
+     ======================================================== -->
+<section class="slide" id="slide-14">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 思维框架</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>站在巨人的肩膀上决策</h2>
+    </div>
+    <div class="divider reveal d3"></div>
+    <div class="grid-2 reveal d4" style="margin-top:clamp(0.3rem,0.8vh,0.5rem);">
+      <div class="card glow-border">
+        <div style="display:flex; align-items:center; gap:0.8em; margin-bottom:0.6em;">
+          <div style="width:36px; height:36px; border-radius:50%; background:var(--cyan-dim); border:1px solid var(--border-hi); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.7rem; color:var(--cyan); flex-shrink:0;">DK</div>
+          <div>
+            <p style="color:var(--text-pri); font-weight:600;">Dan Koe</p>
+            <p style="font-size:var(--small-size); color:var(--text-muted);">一人媒体公司方法论</p>
+          </div>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.3em;">
+          <li><span class="cyan-text">▸</span> 个人即媒体，内容即资产，注意力即货币</li>
+          <li><span class="cyan-text">▸</span> 兴趣 × 知识 × 技能 = 数字产品</li>
+          <li><span class="cyan-text">▸</span> 每天2小时深度工作 &gt; 每天8小时浅层忙碌</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(0,255,153,0.2);">
+        <div style="display:flex; align-items:center; gap:0.8em; margin-bottom:0.6em;">
+          <div style="width:36px; height:36px; border-radius:50%; background:var(--green-dim); border:1px solid rgba(0,255,153,0.3); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:0.7rem; color:var(--green); flex-shrink:0;">NR</div>
+          <div>
+            <p style="color:var(--text-pri); font-weight:600;">Naval Ravikant</p>
+            <p style="font-size:var(--small-size); color:var(--text-muted);">杠杆与财富思维</p>
+          </div>
+        </div>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.3em;">
+          <li><span class="green-text">▸</span> 代码和媒体是边际成本为零的杠杆</li>
+          <li><span class="green-text">▸</span> 特定知识：只能靠经历积累，无法被教授</li>
+          <li><span class="green-text">▸</span> 财富 = 睡觉时还在为你工作的资产</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card reveal d5" style="border-color:rgba(0,217,255,0.2); margin-top:clamp(0.2rem,0.5vh,0.4rem);">
+      <p style="text-align:center; color:var(--text-pri);">
+        触发命令：<span class="tag green" style="margin:0 0.5em; font-size:var(--tag-size);">/思维框架</span>
+        遇到任何决策困境，输入问题，获得顶级视角的分析建议
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 15 · 未来展望
+     ======================================================== -->
+<section class="slide" id="slide-15">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="gap:var(--gap);">
+    <div class="reveal d1">
+      <span class="mono" style="color:var(--magenta);">// ROADMAP · 能力扩展</span>
+    </div>
+    <div class="reveal d2" style="margin-top:clamp(0.2rem,0.8vh,0.5rem);">
+      <h2>SOLO OS 的未来<span class="mag-text">无限可能</span></h2>
+    </div>
+    <div class="divider reveal d3" style="background: linear-gradient(90deg, var(--magenta), transparent);"></div>
+    <div class="grid-3 reveal d4" style="margin-top:clamp(0.2rem,0.5vh,0.4rem);">
+      <div class="card" style="border-top:2px solid var(--cyan);">
+        <div class="tag" style="margin-bottom:0.5em; font-size:var(--tag-size);">近期</div>
+        <h3 class="cyan-text" style="margin-bottom:0.4em;">内容自动化</h3>
+        <p>定时任务每早推送今日内容选题，AI自动将视频号内容改写为小红书版，一键多平台分发</p>
+      </div>
+      <div class="card" style="border-top:2px solid var(--magenta);">
+        <div class="tag mag" style="margin-bottom:0.5em; font-size:var(--tag-size);">中期</div>
+        <h3 class="mag-text" style="margin-bottom:0.4em;">多智能体协作</h3>
+        <p>内容策划Agent + 产品开发Agent + 运营Agent 并行工作，一人指挥，多个AI角色分工执行</p>
+      </div>
+      <div class="card" style="border-top:2px solid var(--green);">
+        <div class="tag green" style="margin-bottom:0.5em; font-size:var(--tag-size);">中期</div>
+        <h3 class="green-text" style="margin-bottom:0.4em;">产品自动上线</h3>
+        <p>Vibe Coding → 自动测试 → 自动部署 → 自动生成发布内容，从代码到上架全流程自动化</p>
+      </div>
+    </div>
+    <div class="grid-3 reveal d5" style="margin-top:clamp(0.3rem,0.8vh,0.6rem);">
+      <div class="card" style="border-top:2px solid var(--orange); opacity:0.85;">
+        <div class="tag orange" style="margin-bottom:0.5em; font-size:var(--tag-size);">远期</div>
+        <h3 style="color:var(--orange); margin-bottom:0.4em;">收益数据看板</h3>
+        <p>实时追踪各平台数据、付费转化率、内容ROI，AI给出下周优化建议</p>
+      </div>
+      <div class="card" style="border-top:2px solid var(--magenta); opacity:0.85;">
+        <div class="tag mag" style="margin-bottom:0.5em; font-size:var(--tag-size);">远期</div>
+        <h3 class="mag-text" style="margin-bottom:0.4em;">社群智能管理</h3>
+        <p>AI自动回复常见问题、识别高价值用户、触发个性化跟进，社群运营全自动</p>
+      </div>
+      <div class="card glow-border" style="border-top:2px solid var(--cyan); opacity:0.85;">
+        <div class="tag" style="margin-bottom:0.5em; font-size:var(--tag-size);">终极形态</div>
+        <h3 class="cyan-text" style="margin-bottom:0.4em;">SOLO OS 开放平台</h3>
+        <p>任何人都能安装使用这套框架，它成为一个可以被更多人运行的创业操作系统</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================
+     SLIDE 16 · 行动起点
+     ======================================================== -->
+<section class="slide" id="slide-16">
+  <div class="bg-grid"></div>
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="scanline"></div>
+  <div class="slide-content" style="align-items:center; text-align:center; gap:var(--gap);">
+    <div class="reveal d1"><span class="mono">// 现在就开始</span></div>
+    <div class="reveal d2" style="margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <h2 style="font-size:clamp(1.6rem,4.5vw,3.5rem); line-height:1.2;">你的第一步，<br><span class="gradient-text">今天就能迈出</span></h2>
+    </div>
+    <div class="grid-3 reveal d3" style="margin-top:clamp(0.6rem,2vh,1.5rem); max-width:800px; width:100%;">
+      <div class="card" style="text-align:left;">
+        <div style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--cyan); margin-bottom:0.3em;">1</div>
+        <p style="color:var(--text-pri); font-weight:500; margin-bottom:0.3em;">打开 SoloOS 项目</p>
+        <p style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--text-muted);">cd SoloOS && claude</p>
+      </div>
+      <div class="card accent-mag" style="text-align:left;">
+        <div style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--magenta); margin-bottom:0.3em;">2</div>
+        <p style="color:var(--text-pri); font-weight:500; margin-bottom:0.3em;">打磨你的开篇故事</p>
+        <p>「裸辞第一天，我决定用AI创业」</p>
+      </div>
+      <div class="card accent-green" style="text-align:left;">
+        <div style="font-family:var(--font-mono); font-size:clamp(1.5rem,3vw,2.2rem); font-weight:700; color:var(--green); margin-bottom:0.3em;">3</div>
+        <p style="color:var(--text-pri); font-weight:500; margin-bottom:0.3em;">运行 /内容引擎</p>
+        <p>把故事变成第一条视频号内容</p>
+      </div>
+    </div>
+    <div class="reveal d4" style="margin-top:clamp(0.5rem,1.5vh,1rem);">
+      <div class="card glow-border" style="max-width:520px; padding:clamp(0.8rem,2vh,1.2rem) clamp(1.2rem,3vw,2rem);">
+        <p style="font-size:clamp(0.85rem,1.5vw,1.1rem); color:var(--text-pri);">框架 · 工具 · 方法论<br>都已经准备好了</p>
+        <p style="margin-top:0.4em; color:var(--cyan); font-weight:600;">唯一缺少的变量，就是你开始的那一刻</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:clamp(0.3rem,1vh,0.8rem);">
+      <p style="font-family:var(--font-mono); font-size:var(--tag-size); color:var(--text-muted); letter-spacing:0.1em;">
+        SOLO OS v1.0 · 一人 · 一电脑 · 一手机 · 无限可能
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav class="progress-dots" id="progressDots" aria-label="幻灯片导航"></nav>
+<div class="slide-counter" id="slideCounter">01 / 16</div>
+<div class="nav-hint" id="navHint">↑ ↓ 或滚动切换 · 空格键下一页</div>
+
+<script>
+/* ============================================================
+   PRESENTATION CONTROLLER
+   ============================================================ */
+(function () {
+  const TOTAL = 16;
+  let current = 0;
+  let isAnimating = false;
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsContainer = document.getElementById('progressDots');
+  const counter = document.getElementById('slideCounter');
+  const hint = document.getElementById('navHint');
+
+  /* Build progress dots */
+  slides.forEach(function (_, i) {
+    const dot = document.createElement('button');
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', '跳转到第' + (i + 1) + '页');
+    dot.addEventListener('click', function () { goTo(i); });
+    dotsContainer.appendChild(dot);
+  });
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function updateUI() {
+    const dots = dotsContainer.querySelectorAll('.dot');
+    dots.forEach(function (d, i) {
+      d.classList.toggle('active', i === current);
+    });
+    counter.textContent = pad(current + 1) + ' / ' + pad(TOTAL);
+  }
+
+  function activateSlide(index) {
+    slides.forEach(function (s, i) {
+      s.classList.toggle('active', i === index);
+    });
+    updateUI();
+  }
+
+  function goTo(index) {
+    if (isAnimating) return;
+    if (index < 0 || index >= TOTAL) return;
+    isAnimating = true;
+    current = index;
+    slides[current].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    activateSlide(current);
+    setTimeout(function () { isAnimating = false; }, 700);
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  /* Keyboard navigation */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault(); next();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault(); prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(TOTAL - 1);
+    }
+  });
+
+  /* Wheel navigation */
+  var wheelTimer = null;
+  document.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (wheelTimer) return;
+    if (e.deltaY > 30) {
+      next();
+    } else if (e.deltaY < -30) {
+      prev();
+    }
+    wheelTimer = setTimeout(function () { wheelTimer = null; }, 800);
+  }, { passive: false });
+
+  /* Touch/swipe navigation */
+  var touchStartY = 0;
+  var touchStartX = 0;
+  document.addEventListener('touchstart', function (e) {
+    touchStartY = e.touches[0].clientY;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    var dy = touchStartY - e.changedTouches[0].clientY;
+    var dx = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 40) {
+      if (dy > 0) { next(); } else { prev(); }
+    }
+  }, { passive: true });
+
+  /* IntersectionObserver — detect which slide is visible */
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+        var idx = slides.indexOf(entry.target);
+        if (idx !== -1 && idx !== current) {
+          current = idx;
+          activateSlide(current);
+        }
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(function (s) { observer.observe(s); });
+
+  /* Hide nav hint after first interaction */
+  var hintTimer = setTimeout(function () {
+    hint.classList.add('hidden');
+  }, 4000);
+
+  document.addEventListener('keydown', function () {
+    clearTimeout(hintTimer);
+    hint.classList.add('hidden');
+  }, { once: true });
+
+  /* Init */
+  activateSlide(0);
+
+})();
+</script>
+</body>
+</html>
